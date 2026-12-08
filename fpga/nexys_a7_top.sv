@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-// nexys_a7_top: Artix-7 board top for Basys 3 (default) or Nexys A7-100T.
+// nexys_a7_top: Artix-7 board top for the Nexys A7-100T.
 // Wraps attn_uart_top with an MMCME2_BASE so the clock sweep sets the design
 // clock by parameter: f = 100 MHz * MULT / (DIVCLK * CLKOUT0_DIVIDE_F).
 // VCO must stay in 600..1200 MHz. CLK_HZ must match f so the baud divider holds.

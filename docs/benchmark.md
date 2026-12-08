@@ -78,13 +78,13 @@ rounded float answer.
 
 fpga/attn_uart_top.sv (engine plus UART wrapper), `bash scripts/fpga_resources.sh`:
 
-| resource | used | Basys 3 (XC7A35T) |
-|----------|------|-------------------|
-| DSP48E1 | 84 | 90 |
-| RAMB18E1 | 6 | 100 |
+| resource | used | Nexys A7-100T (XC7A100T) |
+|----------|------|--------------------------|
+| DSP48E1 | 84 | 240 |
+| RAMB18E1 | 6 | 270 |
 | RAM64M (distributed RAM) | 96 | - |
-| LUTs (LUT1-LUT6) | about 8.7k | 20,800 |
-| flip-flops | about 5.0k | 41,600 |
+| LUTs (LUT1-LUT6) | about 8.7k | 63,400 |
+| flip-flops | about 5.0k | 126,800 |
 
 Q and K and the four exp ROMs are block RAM, V and out are distributed
 RAM: none of the memories is built from flip-flops. Placement, routing
@@ -101,7 +101,7 @@ WSL, g++ -O3 -march=native, scripts/pc_bench.cpp), four runs each:
 | Laptop CPU, float32 attention | 76 to 88 us |
 | Laptop CPU, the bit-exact C++ golden model | 223 to 243 us |
 | This engine at the sky130 signoff clock (79.4 MHz, 6,593 cycles) | 83 us |
-| This engine at the Vivado clock on the Basys 3 (62.5 MHz) | 105 us |
+| This engine at the Vivado clock on an XC7A35T (62.5 MHz) | 105 us |
 | RV32IM core in [p2-riscv-soc](https://github.com/saadafsy/p2-riscv-soc), optimized C | about 25 ms |
 
 The engine matches one laptop core while clocked about 50 times slower,

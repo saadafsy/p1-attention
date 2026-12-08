@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Open-source place-and-route of the Basys 3 board top (fpga/nexys_a7_top.sv,
+# Open-source place-and-route of the Nexys A7-100T board top (fpga/nexys_a7_top.sv,
 # MMCM at 100 MHz) with the openXC7 flow:
 #   yosys synth_xilinx -> nextpnr-himbaechel (xilinx uarch, Project X-Ray chipdb)
 #   -> fasm2frames -> xc7frames2bit
@@ -20,14 +20,15 @@ OPENXC7="${OPENXC7:-$HOME/tools/openxc7}"
 YOSYS="${YOSYS:-$HOME/oss-cad-suite/bin/yosys}"
 SEED="${SEED:-1}"
 OUT="${OUT:-$ROOT/build/openxc7}"
-PART=xc7a35tcpg236-1
-DIE=xc7a50t            # xc7a35t is the xc7a50t die in Project X-Ray
+PART=xc7a100tcsg324-1
+DIE=xc7a100t
+XDCF=nexys_a7_100t.xdc
 FAMILY=artix7
 TOP=nexys_a7_top
 # The board XDC is used unchanged: nextpnr's XDC subset reads PACKAGE_PIN,
 # IOSTANDARD and create_clock, and warns on (ignores) set_false_path and the
 # [current_design] CFGBVS/CONFIG_VOLTAGE properties.
-XDC="$ROOT/fpga/basys3.xdc"
+XDC="$ROOT/fpga/$XDCF"
 
 # shellcheck disable=SC1091
 source "$OPENXC7/export.sh"
@@ -81,7 +82,7 @@ xc7frames2bit --part_file "$DB/$FAMILY/$PART/part.yaml" --part_name "$PART" \
 
 # 5. Summary.
 {
-  echo "openXC7 build of $TOP for $PART (Basys 3), seed $SEED, design clock ${CLK_MHZ:-100} MHz"
+  echo "openXC7 build of $TOP for $PART (Nexys A7-100T), seed $SEED, design clock ${CLK_MHZ:-100} MHz"
   echo "yosys: $("$YOSYS" -V)"
   echo "nextpnr: $(nextpnr-himbaechel --version 2>&1 | head -1)"
   echo "--- post-route timing (nextpnr)"

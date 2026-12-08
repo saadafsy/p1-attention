@@ -1,4 +1,4 @@
-# Phase 6: FPGA prototype on the Basys 3 (complete beginner guide)
+# Phase 6: FPGA prototype on the Nexys A7-100T (complete beginner guide)
 
 STATUS: NOTHING IN THIS DOCUMENT HAS BEEN EXECUTED ON HARDWARE. The bring-up
 kit in fpga/ exists, lints, elaborates latch-free in yosys, and is verified in
@@ -16,20 +16,19 @@ Audience: you have used Quartus but never Vivado. Differences are called out
 explicitly. Time budget: one weekend for tool install + first bitstream, one
 weekend for real bring-up.
 
-## 0. Bring-up log (Basys 3 by default, or Nexys A7-100T), to be filled by the run
+## 0. Bring-up log (Nexys A7-100T), to be filled by the run
 
-Added 2026-09-19 (target-scores change 2). Board choice: the design fits
-the Basys 3 (XC7A35T: 90 DSP48 for the 48 multipliers, 50 BRAM36 for the
-four memories and four exp ROMs) with room to spare, the walkthrough
-below was written for it, and it costs about half of a Nexys A7-100T. The
-Nexys A7 buys only DDR2/Ethernet for a future memory-hierarchy phase. The
-scripted flow supports both: `BOARD=basys3` (default, fpga/basys3.xdc) or
-`BOARD=nexys_a7` (fpga/nexys_a7_100t.xdc); the RTL, the MMCM top and the
-host script are identical. Everything below is scripted:
+Board: the Nexys A7-100T (XC7A100T-1CSG324C: 240 DSP48, 135 BRAM36, 63.4k
+LUT). The design needs 84 DSP48 (yosys count) and a handful of BRAMs, so it
+fits with room to spare. The scripted flow reads fpga/nexys_a7_100t.xdc and
+builds for part xc7a100tcsg324-1; the Vivado results in EVIDENCE.md so far
+are from an earlier build on a smaller XC7A35T (row
+`vivado-xc7a35t-20261109`), and Nexys A7 results are new rows. Everything
+below is scripted:
 
 | Step | Command (repo root) | Gate | Result (fill in) |
 |------|---------------------|------|------------------|
-| 1 heartbeat | `make -C fpga bitstream F_MHZ=100 BOARD=basys3` then `make -C fpga program` | LED0 blinks ~1 Hz, LED1 (MMCM locked) on | |
+| 1 heartbeat | `make -C fpga bitstream F_MHZ=100` then `make -C fpga program` | LED0 blinks ~1 Hz, LED1 (MMCM locked) on | |
 | 2 UART loopback | `python3 -c "..."` PING over `fpga/host/attn_host.py` (`link.ping()` == 0xA5) | 0xA5 returned | |
 | 3 protocol | `make -C fpga hw-test PORT=/dev/ttyUSB1` | every LOAD/RUN/READ_OUT byte matches model/attn.py at n=16 and n=64 | |
 | 4 clock sweep | `make -C fpga sweep FREQS=50,75,100,110,125,140` | build/fpga/sweep.csv; last PASS row = measured max | |
@@ -37,8 +36,8 @@ host script are identical. Everything below is scripted:
 
 Fields the EVIDENCE row must carry (nothing else is claimable):
 
-- Board and part: Basys 3 xc7a35tcpg236-1 or Nexys A7-100T xc7a100tcsg324-1: ____; Vivado version: ____
-- Constraints: fpga/basys3.xdc or fpga/nexys_a7_100t.xdc; top: fpga/nexys_a7_top.sv (MMCM
+- Board and part: Nexys A7-100T xc7a100tcsg324-1: ____; Vivado version: ____
+- Constraints: fpga/nexys_a7_100t.xdc; top: fpga/nexys_a7_top.sv (MMCM
   parameters per build, VCO 1000 MHz, design clock = 1000 / CLKOUT0_DIVIDE)
 - Utilization at 100 MHz (util_impl.rpt): LUT ____ FF ____ BRAM ____ DSP ____;
   exp ROMs implemented as ____ block-RAM primitives (build.tcl gate: >= 4)
@@ -68,7 +67,7 @@ primitives implement those ROMs.
 
 | Item | Detail |
 |------|--------|
-| Board | Digilent Basys 3 (Artix-7 XC7A35T-1CPG236C) |
+| Board | Digilent Nexys A7-100T (Artix-7 XC7A100T-1CSG324C) |
 | Cable | Micro-USB (programs AND powers the board, JTAG over USB) |
 | Tool | AMD Vivado ML Standard Edition (free, no license file needed for Artix-7) |
 | Disk | 60 to 100 GB free during install (the installer is huge; final ~40 GB) |
@@ -76,7 +75,7 @@ primitives implement those ROMs.
 
 Install: download the "Vivado ML Standard" web installer from amd.com
 (account required, free). In the installer select only Vivado (not Vitis) and
-only the 7 Series device family to keep the size down. The Basys 3 does not
+only the 7 Series device family to keep the size down. The Nexys A7 does not
 need Digilent board files to work (we pin every pin in the XDC ourselves),
 but installing them makes the project wizard friendlier: clone
 https://github.com/Digilent/vivado-boards and copy board_files/ into
@@ -106,12 +105,12 @@ IS SDC (like TimeQuest), so create_clock will look familiar.
 Start with matmul_tile plus a small wrapper. It is the verified, self-contained
 compute block and it fits with enormous headroom:
 
-| Resource | XC7A35T has | matmul_tile needs (estimate) |
-|----------|-------------|------------------------------|
-| LUT6 | ~20,800 | a few hundred (plus wrapper) |
-| FF | ~41,600 | 384 (16 x 24-bit SACC) + wrapper |
-| DSP48E1 | 90 | up to 16 (one per 8x8 multiply; synth may LUT them) |
-| BRAM36 | 50 | 0 |
+| Resource | XC7A100T has | matmul_tile needs (estimate) |
+|----------|--------------|------------------------------|
+| LUT6 | ~63,400 | a few hundred (plus wrapper) |
+| FF | ~126,800 | 384 (16 x 24-bit SACC) + wrapper |
+| DSP48E1 | 240 | up to 16 (one per 8x8 multiply; synth may LUT them) |
+| BRAM36 | 135 | 0 |
 
 attention_top (verified, EVIDENCE.md) also fits as attn_uart_top: the exp
 ROM is 2 KB (one BRAM18 or distributed LUTROM), the softmax multiplier maps
@@ -124,8 +123,8 @@ Vivado's post-implementation report when you run it (PENDING-HARDWARE).
 ## 4. Project setup, click by click
 
 1. Vivado > Create Project > RTL Project, do NOT specify sources yet.
-2. Part selection: search xc7a35tcpg236-1 (or pick Basys 3 under Boards if
-   you installed board files).
+2. Part selection: search xc7a100tcsg324-1 (or pick Nexys A7-100T under
+   Boards if you installed board files).
 3. Add Sources > Add or create design sources > add:
    - rtl/mac_unit.sv
    - rtl/matmul_tile.sv
@@ -139,34 +138,40 @@ Vivado's post-implementation report when you run it (PENDING-HARDWARE).
    include directory: Settings > General > Verilog options > Verilog Include
    Files Search Paths > add /path/to/p1-attention. (Quartus analogy: the
    .qsf SEARCH_PATH assignment.)
-5. Add Sources > Add or create constraints > create basys3.xdc (section 5).
+5. Add Sources > Add or create constraints > create nexys_a7_100t.xdc (section 5).
 6. Set the wrapper as top (right-click > Set as Top; Vivado usually guesses).
 
 ## 5. The XDC file
 
-Basys 3 pin facts used below: 100 MHz oscillator on W5, center button on U18,
-switches from V17 up, LEDs from U16 up, USB-UART bridge RX=B18 (host to
-FPGA), TX=A18 (FPGA to host). Full reference: the Digilent Basys-3-Master.xdc
-on GitHub (Digilent/digilent-xdc).
+Nexys A7-100T pin facts used below (checked against Digilent's
+Nexys-A7-100T-Master.xdc, part xc7a100tcsg324-1; the scripted flow reads
+fpga/nexys_a7_100t.xdc instead of the file you create here): 100 MHz
+oscillator on E3, center button BTNC on N17 (reset), LED0 on H17, LED1 on
+K15, USB-UART bridge UART_TXD_IN=C4 (host to FPGA, our `uart_rx`) and
+UART_RXD_OUT=D4 (FPGA to host, our `uart_tx`). The board has one micro-USB
+port for both JTAG and the UART, and Vivado programs it over that cable.
+Switches 8 and 9 sit in a 1.8 V bank (LVCMOS18); this kit does not use
+switches. Full reference: Digilent's Nexys-A7-100T-Master.xdc on GitHub
+(Digilent/digilent-xdc).
 
 ```tcl
 ## 100 MHz system clock
-set_property PACKAGE_PIN W5 [get_ports clk]
+set_property PACKAGE_PIN E3 [get_ports clk]
 set_property IOSTANDARD LVCMOS33 [get_ports clk]
 create_clock -name sys_clk -period 10.000 [get_ports clk]
 
 ## reset: center button (active high when pressed)
-set_property PACKAGE_PIN U18 [get_ports rst_btn]
+set_property PACKAGE_PIN N17 [get_ports rst_btn]
 set_property IOSTANDARD LVCMOS33 [get_ports rst_btn]
 
 ## USB-UART (only if you build the UART wrapper)
-set_property PACKAGE_PIN B18 [get_ports uart_rx]
+set_property PACKAGE_PIN C4 [get_ports uart_rx]
 set_property IOSTANDARD LVCMOS33 [get_ports uart_rx]
-set_property PACKAGE_PIN A18 [get_ports uart_tx]
+set_property PACKAGE_PIN D4 [get_ports uart_tx]
 set_property IOSTANDARD LVCMOS33 [get_ports uart_tx]
 
 ## a heartbeat LED so you can see the design is alive
-set_property PACKAGE_PIN U16 [get_ports led0]
+set_property PACKAGE_PIN H17 [get_ports led0]
 set_property IOSTANDARD LVCMOS33 [get_ports led0]
 
 ## configuration voltage (Vivado warns without these)
@@ -630,7 +635,7 @@ Device > select the .bit. The DONE LED lights when configuration succeeds.
 When and only when step 9 passes on the physical board, append to
 EVIDENCE.md something like:
 
-| fpga-bringup-matmul_tile | tile computes correct dot products on Basys 3 at 100 MHz | PASS | host script vs model/attn.py, N vectors; Vivado timing summary WNS=+X ns; photos/ILA captures in docs/bench/ | 0 |
+| fpga-bringup-matmul_tile | tile computes correct dot products on the Nexys A7-100T at 100 MHz | PASS | host script vs model/attn.py, N vectors; Vivado timing summary WNS=+X ns; photos/ILA captures in docs/bench/ | 0 |
 
 Until that row exists, everything in this file is a plan and no FPGA claim
 may appear in docs/guide.md or a resume bullet. `make audit-guide` enforces

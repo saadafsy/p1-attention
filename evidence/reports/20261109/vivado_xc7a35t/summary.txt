@@ -1,4 +1,4 @@
-board basys3 part xc7a35tcpg236-1 xdc basys3.xdc
+part xc7a35tcpg236-1 (35T constraint file, since removed from the repo)
 mmcm mult=10 divclk=1 out_div=16 clk_hz=62500000
 setup WNS 1.266
 hold WHS 0.088

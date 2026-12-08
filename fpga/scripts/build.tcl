@@ -1,15 +1,12 @@
 # Vivado batch build of fpga/nexys_a7_top.sv. From the repo root:
-#   vivado -mode batch -source fpga/scripts/build.tcl -tclargs <out_dir> <mult> <divclk> <out_div> <clk_hz> [basys3|nexys_a7]
+#   vivado -mode batch -source fpga/scripts/build.tcl -tclargs <out_dir> <mult> <divclk> <out_div> <clk_hz>
 # Writes <out_dir>/nexys_a7_top.bit, reports and summary.txt (parsed by sweep.py).
 # Exits 1 on any failure, including missed timing.
-if {$argc < 5 || $argc > 6} { puts "usage: build.tcl <out_dir> <mult> <divclk> <out_div> <clk_hz> [basys3|nexys_a7]"; exit 1 }
-lassign $argv out_dir mult divclk out_div clk_hz board
-if {$board eq ""} { set board basys3 }
-switch -- $board {
-  basys3   { set part xc7a35tcpg236-1;  set xdc basys3.xdc }
-  nexys_a7 { set part xc7a100tcsg324-1; set xdc nexys_a7_100t.xdc }
-  default  { puts "ERROR: unknown board $board (basys3 | nexys_a7)"; exit 1 }
-}
+if {$argc != 5} { puts "usage: build.tcl <out_dir> <mult> <divclk> <out_div> <clk_hz>"; exit 1 }
+lassign $argv out_dir mult divclk out_div clk_hz
+# Nexys A7-100T
+set part xc7a100tcsg324-1
+set xdc nexys_a7_100t.xdc
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 file mkdir $out_dir
 
@@ -51,7 +48,7 @@ set whs [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -hold]]
 set util [report_utilization -return_string]
 
 set f [open $out_dir/summary.txt w]
-puts $f "board $board part $part xdc $xdc"
+puts $f "board nexys_a7 part $part xdc $xdc"
 puts $f "mmcm mult=$mult divclk=$divclk out_div=$out_div clk_hz=$clk_hz"
 puts $f "setup WNS $wns"
 puts $f "hold WHS $whs"

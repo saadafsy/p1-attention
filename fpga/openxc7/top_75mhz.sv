@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-// Basys 3 top at a 75 MHz design clock (MMCM: 100 MHz * 9 / 12), for the
+// Nexys A7 top at a 75 MHz design clock (MMCM: 100 MHz * 9 / 12), for the
 // openXC7 build (yosys cannot set real parameters from the command line).
 module top_75mhz (
     input  logic clk100,

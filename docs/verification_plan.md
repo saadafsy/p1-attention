@@ -386,7 +386,7 @@ until bench evidence is supplied, per docs/design_rules.md's non-negotiable rule
 > latch-free netlist meeting timing at <Fmax from report> in <tool>; not implemented
 > on FPGA / not taped out."
 
-Concretely for this project: Phase 6 (FPGA bring-up on a Basys 3, docs/phase6_fpga_guide.md)
+Concretely for this project: Phase 6 (FPGA bring-up on a Nexys A7-100T, docs/phase6_fpga_guide.md)
 has not been run on a board yet, and its own guide says so: "Nothing in
 this document has been executed... Until then the only supported claim remains: verified
 in simulation and formal; synthesized to a latch-free netlist; not implemented on

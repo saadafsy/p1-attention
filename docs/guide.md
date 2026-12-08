@@ -1953,7 +1953,7 @@ this project, and none is claimed.
 | Item | Status |
 |------|--------|
 | Phases -1 to 5 | closed per EVIDENCE.md (verify green, independently re-run) |
-| Phase 6: FPGA bring-up (Basys 3, docs/phase6_fpga_guide.md) | PENDING-HARDWARE (needs a real board and user bench evidence) |
+| Phase 6: FPGA bring-up (Nexys A7-100T, docs/phase6_fpga_guide.md) | PENDING-HARDWARE (needs a real board and user bench evidence) |
 | Phase 7: OpenLane RTL-to-GDS + routed-parasitic power | future work (sandbox-achievable, not started; docs/phase7_physical_guide.md) |
 | Phase 7: TinyTapeout silicon | PENDING-HARDWARE (not taped out; needs user evidence) |
 
@@ -2077,7 +2077,7 @@ make -C tb/attention_top PIPE_ROM=1 SEED=1 MODULE= && make coverage MODULE=atten
 make perl-crosscheck                            # Perl ports == Python, byte for byte (PASSED 2026-09-19)
 make vhdl-crosscheck                            # VHDL mac_unit == SV mac_unit on the same vectors (ghdl + verilator)
 make -C tb/uvm smoke && make -C tb/uvm gate UVM_SEEDS=10   # UVM env (Vivado xsim), incl. injected-bug proof
-make -C fpga hw-gate PORT=/dev/ttyUSB1 BOARD=basys3   # bitstream, program, golden compare on hardware, clock sweep (or BOARD=nexys_a7)
+make -C fpga hw-gate PORT=/dev/ttyUSB1   # bitstream, program, golden compare on hardware, clock sweep
 make diagrams                                   # render docs/wavedrom/*.json to docs/img/ (needs node)
 
 # Phase 5: toggle counts + calibrated power proxy
