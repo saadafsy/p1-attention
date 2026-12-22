@@ -1,0 +1,32 @@
+Nexys A7-100T, 62.5 MHz bitstream (setup WNS +0.274 ns), 2026-12-22.
+fpga/host/attn_host.py over USB-UART, random Q/K/V, every output byte against model/attn.py.
+
+n= 4 seed= 1 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed= 2 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed= 3 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed= 4 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed= 5 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed= 6 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed= 7 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed= 8 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed= 9 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed=10 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed=11 PASS  64 bytes compared  READ_CYCLES=173
+n= 4 seed=12 PASS  64 bytes compared  READ_CYCLES=173
+n= 8 seed= 1 PASS  128 bytes compared  READ_CYCLES=377
+n= 8 seed= 2 PASS  128 bytes compared  READ_CYCLES=377
+n= 8 seed= 3 PASS  128 bytes compared  READ_CYCLES=377
+n= 8 seed= 4 PASS  128 bytes compared  READ_CYCLES=377
+n= 8 seed= 5 PASS  128 bytes compared  READ_CYCLES=377
+n= 8 seed= 6 PASS  128 bytes compared  READ_CYCLES=377
+n=16 seed= 1 PASS  256 bytes compared  READ_CYCLES=881
+n=16 seed= 2 PASS  256 bytes compared  READ_CYCLES=881
+n=16 seed= 3 PASS  256 bytes compared  READ_CYCLES=881
+n=16 seed= 4 PASS  256 bytes compared  READ_CYCLES=881
+n=16 seed= 5 PASS  256 bytes compared  READ_CYCLES=881
+n=32 seed= 3 PASS  512 bytes compared  READ_CYCLES=2273
+n=32 seed= 4 PASS  512 bytes compared  READ_CYCLES=2273
+n=64 seed= 7 PASS  1024 bytes compared  READ_CYCLES=6593
+n=64 seed=11 PASS  1024 bytes compared  READ_CYCLES=6593
+n=64 seed=12 PASS  1024 bytes compared  READ_CYCLES=6593
+28/28 runs pass, 6912 output bytes compared

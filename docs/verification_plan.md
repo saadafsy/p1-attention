@@ -386,14 +386,13 @@ until bench evidence is supplied, per docs/design_rules.md's non-negotiable rule
 > latch-free netlist meeting timing at <Fmax from report> in <tool>; not implemented
 > on FPGA / not taped out."
 
-Concretely for this project: Phase 6 (FPGA bring-up on a Nexys A7-100T, docs/phase6_fpga_guide.md)
-has not been run on a board yet, and its own guide says so: "Nothing in
-this document has been executed... Until then the only supported claim remains: verified
-in simulation and formal; synthesized to a latch-free netlist; not implemented on
-FPGA." Phase 7's GDS/layout/power-estimate work (docs/phase7_physical_guide.md) is
+Concretely for this project: Phase 6 (FPGA bring-up, docs/phase6_fpga_guide.md)
+has run on a Nexys A7-100T at 62.5 MHz: 28 random runs, every output byte equal to
+the golden model (EVIDENCE row hw-nexys_a7-20261222). Its maximum clock on the board
+and its power are not measured. Phase 7's GDS/layout/power-estimate work (docs/phase7_physical_guide.md) is
 sandbox-achievable and will get its own EVIDENCE rows when run; TinyTapeout
 fabrication is explicitly PENDING-HARDWARE plus money, per that guide's own claim
 ledger: "Chip on desk + clock sweep | 'fabricated and characterized on silicon' |
-PENDING-HARDWARE until the chip is measured." No FPGA, timing-on-hardware, power, or
+PENDING-HARDWARE until the chip is measured." No other timing-on-hardware, power, or
 silicon claim appears anywhere in this document, and none should appear in any future
 revision of it without a corresponding EVIDENCE.md row.

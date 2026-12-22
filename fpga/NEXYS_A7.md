@@ -1,8 +1,8 @@
 # Nexys A7-100T bring-up checklist
 
 Board: Digilent Nexys A7-100T (XC7A100T-1CSG324C, 240 DSP48, 135 BRAM36).
-Nothing here has been run on the board yet; every step below is a gate to
-fill in and then record in EVIDENCE.md (see docs/phase6_fpga_guide.md section 0).
+Run on the board on 2026-12-22 at 62.5 MHz: 28 of 28 runs match the golden
+model (EVIDENCE row `hw-nexys_a7-20261222`). The clock sweep is still to do.
 
 ## Before the board arrives on the bench
 
@@ -13,13 +13,12 @@ fill in and then record in EVIDENCE.md (see docs/phase6_fpga_guide.md section 0)
    `bash fpga/openxc7/build.sh` (open source).
    The Vivado build refuses a bitstream with negative slack and checks that
    the four exp ROMs map to block RAM.
-3. Both builds are tool results only: "implemented in Vivado / openXC7, not
-   run on a board".
+3. The openXC7 bitstream has not been loaded on the board, only the Vivado one.
 
 ## At the bench
 
-1. USB cable (micro-USB) to the PROG/UART port; the JP1 mode jumper per Digilent's reference
-   manual (JTAG position for SRAM loads; confirm on the board).
+1. USB cable (micro-USB) to the PROG/UART port. It powers the board too (JP3 on
+   USB). JTAG loads work with JP1 in any position.
 2. Program: Vivado `make -C fpga program`, or open source
    `make -C fpga program-oxc7` (openFPGALoader board `nexys_a7_100`). From WSL
    the USB device must be attached with usbipd-win, or run openFPGALoader

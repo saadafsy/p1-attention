@@ -2,8 +2,8 @@
 """Hardware/silicon claim audit for the claim documents (make audit-guide).
 
 A prohibited verb passes only if its own clause carries an interim qualifier,
-a negation or a conditional framing. The phase 6/7 manuals are checked only
-for their PENDING banner. Exit 1 on any unqualified claim (file:line, clause).
+a negation, a conditional framing or the id of a board-run row (hw-*) that
+exists in EVIDENCE.md. The phase 7 manual is checked only for its PENDING banner. Exit 1 on any unqualified claim (file:line, clause).
 """
 import re
 import sys
@@ -14,7 +14,6 @@ CLAIM_DOCS = [
     "docs/tradeoffs.md", "docs/verification_plan.md",
 ]
 MANUALS = {
-    "docs/phase6_fpga_guide.md": "NOTHING IN THIS DOCUMENT HAS BEEN EXECUTED",
     "docs/phase7_physical_guide.md": "NOTHING IN THIS DOCUMENT HAS BEEN EXECUTED",
 }
 
@@ -57,15 +56,19 @@ def sentences(text):
             para.append(s)
     yield from flush()
 
+def cites_board_row(clause, rows):
+    return any(r in rows for r in re.findall(r"\bhw-[\w-]+", clause))
+
 def main():
     bad = 0
+    rows = set(re.findall(r"^\| (hw-[\w-]+) \|.*\| PASS \|", Path("EVIDENCE.md").read_text(encoding="utf-8"), re.M))
     for rel in CLAIM_DOCS:
         p = Path(rel)
         if not p.is_file():
             print(f"audit-guide: {rel} missing (skipped)")
             continue
         for lineno, sent in sentences(p.read_text(encoding="utf-8", errors="replace")):
-            if PROHIBITED.search(sent) and not ALLOWED.search(sent):
+            if PROHIBITED.search(sent) and not ALLOWED.search(sent) and not cites_board_row(sent, rows):
                 bad += 1
                 print(f"{rel}:{lineno}: unqualified hardware/silicon claim: {sent}")
     for rel, banner in MANUALS.items():

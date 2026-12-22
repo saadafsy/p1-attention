@@ -186,21 +186,24 @@ class SerialLink:
         self.write(build_status())
         return parse_status(self.read(1)[0])
 
+    def _read_or_nak(self, n, name):
+        """Read an n-byte reply. 0x3F is also a legal data byte, so it only means NAK if the reply is short."""
+        data = self._ser.read(n)
+        if len(data) == n:
+            return data
+        if data and is_nak(data[0]):
+            raise RuntimeError(f"{name} NAKed: device busy; poll STATUS until done")
+        raise TimeoutError(f"{name}: expected {n} bytes, got {len(data)}: {data!r}")
+
     def read_out_row(self, row):
         """READ_OUT; the device NAKs while busy, which raises instead of parsing as data."""
         self.write(build_read_out(row))
-        first = self.read(1)
-        if is_nak(first[0]):
-            raise RuntimeError("READ_OUT NAKed: device busy; poll STATUS until done")
-        return decode_out_row(first + self.read(ROW_BYTES - 1))
+        return decode_out_row(self._read_or_nak(ROW_BYTES, "READ_OUT"))
 
     def read_cycles(self):
         """READ_CYCLES; NAKs while busy, same handling as read_out_row."""
         self.write(build_read_cycles())
-        first = self.read(1)
-        if is_nak(first[0]):
-            raise RuntimeError("READ_CYCLES NAKed: device busy; poll STATUS until done")
-        return decode_cycles(first + self.read(3))
+        return decode_cycles(self._read_or_nak(4, "READ_CYCLES"))
 
     def resync(self, settle_timeout=0.5):
         """Send 18 pings, drain until quiet, check the last byte; then reload all Q/K/V rows."""
@@ -287,6 +290,34 @@ def selftest():
     assert is_resynced(bytes([RESP_PING]))
     # stray echo of an abandoned command, then ping echoes
     assert is_resynced(bytes([CMD_LOAD_Q, RESP_PING, RESP_PING, RESP_PING]))
+
+    # 0x3F as the first data byte (output code 63) is data, not a NAK.
+    class FakeSerial:
+        def __init__(self, reply):
+            self.reply = reply
+
+        def write(self, _data):
+            pass
+
+        def read(self, n):
+            out, self.reply = self.reply[:n], self.reply[n:]
+            return out
+
+    def fake_link(reply):
+        link = SerialLink.__new__(SerialLink)
+        link._ser = FakeSerial(reply)
+        return link
+
+    assert fake_link(bytes([0x3F] * 16)).read_out_row(0) == [63] * 16
+    assert fake_link(bytes([0x3F, 0, 0, 0])).read_cycles() == 63
+    # While busy the row byte is taken as an unknown command, so READ_OUT gets two NAKs.
+    for call in (lambda: fake_link(b"\x3f\x3f").read_out_row(0), lambda: fake_link(b"\x3f").read_cycles()):
+        try:
+            call()
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("a short 0x3F reply must raise as a NAK")
 
     print("attn_host --selftest: all encode/decode round trips PASS")
 

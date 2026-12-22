@@ -11,9 +11,9 @@ golden models), the four independently re-run RTL modules (mac_unit,
 matmul_tile, online_softmax, attention_top), and the closed Phases 3, 4 and 5
 (functional coverage plus exact-max formal; the PIPE_ROM pipelining iteration
 with sky130 synthesis, OpenSTA timing and gate-level simulation; the
-switching-activity power proxy and tradeoff writeup). Phases 6 and 7 (FPGA,
-GDS/silicon) are future work and stay PENDING-HARDWARE where they need a
-bench. Every result claim in this document cites an EVIDENCE.md row id in
+switching-activity power proxy and tradeoff writeup). Phase 6 (FPGA)
+has run on a Nexys A7-100T at 62.5 MHz [EVIDENCE: hw-nexys_a7-20261222]; Phase 7 silicon
+stays PENDING-HARDWARE. Every result claim in this document cites an EVIDENCE.md row id in
 brackets, for example [EVIDENCE: verify-mac_unit]. Numbers not present in
 EVIDENCE.md cite the repo artifact they were read from, or show their
 derivation inline. "Closed" below means verify green with an EVIDENCE.md
@@ -48,8 +48,9 @@ problems); the online_softmax core, the design's timing limiter, meets timing
 at 38.5 MHz naive and 76.9 MHz pipelined in OpenSTA at the sky130 tt corner
 (tool estimates from build/sta_online_softmax_met26ns.log and
 build/sta_online_softmax_pipe1_met13ns.log; neither configuration meets the
-10 ns target period); nothing is implemented on FPGA and nothing is
-fabricated (both are PENDING-HARDWARE).
+10 ns target period); the engine runs on a Nexys A7-100T at
+62.5 MHz [EVIDENCE: hw-nexys_a7-20261222]; nothing is fabricated
+(PENDING-HARDWARE).
 
 ### 1.1 Status table
 
@@ -65,7 +66,8 @@ fabricated (both are PENDING-HARDWARE).
 | Phase 3: functional coverage + exact-max formal | closed, 52/52 reachable bins, 18 asserts PASS | [EVIDENCE: phase3-closure] |
 | Phase 4: PIPE_ROM variant, sky130 STA, GLS | closed; 10 ns NOT met in either softmax config (documented) | [EVIDENCE: phase4-sta] |
 | Phase 5: power proxy + tradeoffs + verification plan | closed | [EVIDENCE: phase5-docs] |
-| Phase 6 (FPGA), Phase 7 silicon | PENDING-HARDWARE; Phase 7 GDS is future sandbox work | no rows (none claimable) |
+| Phase 6 (FPGA, Nexys A7-100T) | 62.5 MHz, 28 board runs match the golden model; clock sweep not run | [EVIDENCE: vivado-nexys_a7-20261222], [EVIDENCE: hw-nexys_a7-20261222] |
+| Phase 7 silicon | PENDING-HARDWARE | no rows (none claimable) |
 
 ### 1.2 Phase -1: the toolchain gate
 
@@ -1953,7 +1955,7 @@ this project, and none is claimed.
 | Item | Status |
 |------|--------|
 | Phases -1 to 5 | closed per EVIDENCE.md (verify green, independently re-run) |
-| Phase 6: FPGA bring-up (Nexys A7-100T, docs/phase6_fpga_guide.md) | PENDING-HARDWARE (needs a real board and user bench evidence) |
+| Phase 6: FPGA bring-up (Nexys A7-100T, docs/phase6_fpga_guide.md) | board run done at 62.5 MHz [EVIDENCE: hw-nexys_a7-20261222]; clock sweep and power not measured |
 | Phase 7: OpenLane RTL-to-GDS + routed-parasitic power | future work (sandbox-achievable, not started; docs/phase7_physical_guide.md) |
 | Phase 7: TinyTapeout silicon | PENDING-HARDWARE (not taped out; needs user evidence) |
 

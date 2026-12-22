@@ -1,16 +1,9 @@
 # Phase 6: FPGA prototype on the Nexys A7-100T (complete beginner guide)
 
-STATUS: NOTHING IN THIS DOCUMENT HAS BEEN EXECUTED ON HARDWARE. The bring-up
-kit in fpga/ exists, lints, elaborates latch-free in yosys, and is verified in
-cocotb simulation against the golden model (section 6.3.6, EVIDENCE rows
-fpga-kit-sim and the two audit-fpga-kit rows). Vivado builds a bitstream that
-meets timing at 62.5 MHz (row vivado-nexys_a7-20261222); nothing has been
-programmed or measured on a board. Every on-board result
-described here is PENDING-HARDWARE until you run it on the physical board
-and record bench evidence (photo/video, ILA captures, the timing report) in
-EVIDENCE.md. Until then the only supported claim remains: verified in
-simulation and formal; implemented in Vivado; not run on a board. (Wording tightened 2026-09-18, review finding F008/L3: the earlier
-banner said nothing at all had been executed, which contradicted 6.3.6.)
+STATUS: done on a Nexys A7-100T at 62.5 MHz on 2026-12-22 (EVIDENCE row
+hw-nexys_a7-20261222): 28 random runs, every output byte equal to the
+golden model. The kit in fpga/ is also verified in cocotb simulation (section
+6.3.6). Still PENDING-HARDWARE: the clock sweep (measured maximum) and power.
 
 Audience: you have used Quartus but never Vivado. Differences are called out
 explicitly. Time budget: one weekend for tool install + first bitstream, one
@@ -26,11 +19,11 @@ below is scripted:
 
 | Step | Command (repo root) | Gate | Result (fill in) |
 |------|---------------------|------|------------------|
-| 1 heartbeat | `make -C fpga bitstream` then `make -C fpga program` (62.5 MHz) | LED0 blinks ~1 Hz, LED1 (MMCM locked) on | |
-| 2 UART loopback | `python3 -c "..."` PING over `fpga/host/attn_host.py` (`link.ping()` == 0xA5) | 0xA5 returned | |
-| 3 protocol | `make -C fpga hw-test PORT=/dev/ttyUSB1` | every LOAD/RUN/READ_OUT byte matches model/attn.py at n=16 and n=64 | |
-| 4 clock sweep | `make -C fpga sweep FREQS=50,62.5,80,100` | build/fpga/sweep.csv; last PASS row = measured max | |
-| 5 evidence | `make -C fpga hw-gate` (1+3+4 in one) then append the EVIDENCE row | row cites Vivado version, util report, sweep.csv, measured max | |
+| 1 heartbeat | `make -C fpga bitstream` then `make -C fpga program` (62.5 MHz) | LED0 blinks ~1 Hz, LED1 (MMCM locked) on | programmed; LEDs not recorded |
+| 2 UART loopback | `python3 -c "..."` PING over `fpga/host/attn_host.py` (`link.ping()` == 0xA5) | 0xA5 returned | PASS |
+| 3 protocol | `make -C fpga hw-test PORT=/dev/ttyUSB1` | every LOAD/RUN/READ_OUT byte matches model/attn.py at n=16 and n=64 | PASS, 28 runs, n = 4 to 64 |
+| 4 clock sweep | `make -C fpga sweep FREQS=50,62.5,80,100` | build/fpga/sweep.csv; last PASS row = measured max | not run |
+| 5 evidence | `make -C fpga hw-gate` (1+3+4 in one) then append the EVIDENCE row | row cites Vivado version, util report, sweep.csv, measured max | row hw-nexys_a7-20261222, no sweep |
 
 Fields the EVIDENCE row must carry (nothing else is claimable):
 
@@ -40,16 +33,14 @@ Fields the EVIDENCE row must carry (nothing else is claimable):
 - Utilization at 62.5 MHz (util_impl.rpt): LUT 10,160 FF 5,126 BRAM 7 DSP 52;
   exp ROMs implemented as 4 block-RAM primitives (build.tcl gate: >= 4)
 - Timing at 62.5 MHz (timing.rpt): setup WNS +0.274 ns, hold WHS +0.090 ns
-- Correctness on hardware: attn_host.py n=16 seed 1 ____, n=64 seed 7 ____
+- Correctness on hardware: attn_host.py n=16 seed 1 PASS, n=64 seed 7 PASS
   (READ_OUT bytes vs model/attn.py attn_fixed, READ_CYCLES vs the closed form)
 - Sweep table (sweep.csv): freq / WNS / built / programmed / hw_test per row;
   MEASURED maximum passing frequency: ____ MHz (last PASS on the board;
   the WNS column is a tool number and is not the measurement)
 - Photo or short video of the board running the host test: docs/bench/____
 
-Until every field is filled, fpga/ is verified in simulation (EVIDENCE rows
-fpga-kit-sim and audit-fpga-kit-*) and implemented in Vivado, and every
-hardware claim stays PENDING-HARDWARE.
+The two blank fields (measured maximum, photo or video) stay PENDING-HARDWARE.
 
 Prerequisite already in the tree (change list item "fix the exp LUT"): with
 `XILINX_FPGA` defined (build.tcl does), each online_softmax lane reads its
@@ -114,8 +105,7 @@ ROM is 2 KB (one BRAM18 or distributed LUTROM), the softmax multiplier maps
 to 1 or 2 DSPs, the PV array to ~32 DSPs. Do the tile first anyway: fewer
 moving parts on first bring-up.
 
-These are paper estimates, not tool reports. Record actual utilization from
-Vivado's post-implementation report when you run it (PENDING-HARDWARE).
+These are paper estimates; section 0 has the Vivado numbers.
 
 ## 4. Project setup, click by click
 
@@ -241,9 +231,8 @@ script must follow it exactly.
 
 STATUS: the files below exist in the repo, pass verilator -Wall lint and
 yosys generic elaboration (latch-free), and are verified in cocotb
-simulation as a full system testbench (6.3.6). Nothing in fpga/ has been
-synthesized in Vivado or run on a board. Every on-hardware behavior
-described here stays PENDING-HARDWARE per section 10. The core verify flow (Makefile
+simulation as a full system testbench (6.3.6). The kit has run on
+the board at 62.5 MHz (row hw-nexys_a7-20261222). The core verify flow (Makefile
 SRC := rtl/*.sv) never sees fpga/: these files live outside the
 independently re-checked rtl/ tree and instantiate it unmodified.
 
@@ -436,7 +425,8 @@ Error behavior, all of it:
   consumed (2026-09-18, review finding L14). A mid-run READ_OUT would return
   a mix of old and new rows and a mid-run READ_CYCLES a running counter;
   poll STATUS until done first. fpga/host/attn_host.py raises on the NAK
-  rather than mis-parsing it as data. Verified in simulation:
+  rather than mis-parsing it as data; 0x3F is also a legal data byte (code 63),
+  so only a short reply counts as a NAK. Verified in simulation:
   tb/fpga_uart/test_fpga_uart.py's test_set_nlen_invalid_nak and
   test_read_while_busy_nak (added 2026-09-18, not yet run).
 - UART framing error: the byte is dropped before the protocol FSM sees it,
@@ -545,12 +535,9 @@ RX-drain helpers) is covered offline by
 pyserial needed) -- the same frame-builder/parser functions the cocotb
 tests import and drive bit-banged over simulated uart_rx/uart_tx.
 
-NOT done: no Vivado synthesis, no board, and none of the above ran against
-a real pyserial link or the board's real UART timing (the cocotb TBs
-bit-bang the wire in simulation with a reduced ClksPerBit purely for sim
-speed, not the board's 868 at the 115200/100MHz defaults). All hardware
-claims remain PENDING-HARDWARE; section 10 governs what may be recorded
-where.
+The cocotb TBs bit-bang the wire with a reduced ClksPerBit for simulation
+speed. The real pyserial link at 115200 baud was exercised on the board (row
+hw-nexys_a7-20261222).
 
 ## 7. Synthesis, implementation, bitstream
 
@@ -634,6 +621,6 @@ EVIDENCE.md something like:
 
 | fpga-bringup-matmul_tile | tile computes correct dot products on the Nexys A7-100T at 100 MHz | PASS | host script vs model/attn.py, N vectors; Vivado timing summary WNS=+X ns; photos/ILA captures in docs/bench/ | 0 |
 
-Until that row exists, everything in this file is a plan and no FPGA claim
-may appear in docs/guide.md or a resume bullet. `make audit-guide` enforces
+The row for this board is `hw-nexys_a7-20261222`. A board claim in docs/guide.md must
+cite it. `make audit-guide` enforces
 this for the claim documents.
