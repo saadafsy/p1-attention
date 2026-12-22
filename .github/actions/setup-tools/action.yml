@@ -19,20 +19,16 @@ runs:
         tar -C "$RUNNER_TEMP" -xzf /tmp/oss-cad-suite.tgz
         echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
 
-    - name: Install verible (pinned by URL variable, else latest release)
+    - name: Install verible (pinned, URL variable overrides)
       shell: bash
       run: |
         set -euo pipefail
-        url="${VERIBLE_URL:-}"
-        if [ -z "$url" ]; then
-          url=$(curl -sSL https://api.github.com/repos/chipsalliance/verible/releases/latest \
-                | python3 -c "import json,sys; a=[x['browser_download_url'] for x in json.load(sys.stdin)['assets'] if 'linux-static-x86_64' in x['name']]; print(a[0])")
-          echo "::warning::VERIBLE_URL not set; using latest release $url (pin it)"
-        fi
-        curl -sSL "$url" -o /tmp/verible.tgz
-        if [ -n "${VERIBLE_SHA256:-}" ]; then
-          echo "${VERIBLE_SHA256}  /tmp/verible.tgz" | sha256sum -c -
-        fi
+        # Fixed release: asking the GitHub API for the latest one fails when it rate-limits the runner.
+        url="${VERIBLE_URL:-https://github.com/chipsalliance/verible/releases/download/v0.0-4318-g18044dc8/verible-v0.0-4318-g18044dc8-linux-static-x86_64.tar.gz}"
+        sha="${VERIBLE_SHA256:-}"
+        if [ -z "${VERIBLE_URL:-}" ]; then sha=b8a949679a10ee2f469c2966e251ff9e39c738938897691e92cbdedc89f7e88d; fi
+        curl -fsSL --retry 3 "$url" -o /tmp/verible.tgz
+        if [ -n "$sha" ]; then echo "$sha  /tmp/verible.tgz" | sha256sum -c -; fi
         mkdir -p "$RUNNER_TEMP/verible"
         tar -C "$RUNNER_TEMP/verible" --strip-components=1 -xzf /tmp/verible.tgz
         echo "$RUNNER_TEMP/verible/bin" >> "$GITHUB_PATH"

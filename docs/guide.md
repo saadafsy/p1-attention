@@ -66,7 +66,7 @@ build/sta_online_softmax_pipe1_met13ns.log; neither configuration meets the
 | Phase 3: functional coverage + exact-max formal | closed, 52/52 reachable bins, 18 asserts PASS | [EVIDENCE: phase3-closure] |
 | Phase 4: PIPE_ROM variant, sky130 STA, GLS | closed; 10 ns NOT met in either softmax config (documented) | [EVIDENCE: phase4-sta] |
 | Phase 5: power proxy + tradeoffs + verification plan | closed | [EVIDENCE: phase5-docs] |
-| Phase 6 (FPGA, Nexys A7-100T) | 62.5 MHz, 28 board runs match the golden model; clock sweep not run | [EVIDENCE: vivado-nexys_a7-20261222], [EVIDENCE: hw-nexys_a7-20261222] |
+| Phase 6 (FPGA, Nexys A7-100T) | 62.5 MHz, 28 board runs match the golden model; correct up to 142.9 MHz on this board | [EVIDENCE: vivado-nexys_a7-20261222], [EVIDENCE: hw-nexys_a7-20261222], [EVIDENCE: hw-fmax-nexys_a7-20261222] |
 | Phase 7 silicon | PENDING-HARDWARE | no rows (none claimable) |
 
 ### 1.2 Phase -1: the toolchain gate
@@ -1955,7 +1955,7 @@ this project, and none is claimed.
 | Item | Status |
 |------|--------|
 | Phases -1 to 5 | closed per EVIDENCE.md (verify green, independently re-run) |
-| Phase 6: FPGA bring-up (Nexys A7-100T, docs/phase6_fpga_guide.md) | board run done at 62.5 MHz [EVIDENCE: hw-nexys_a7-20261222]; clock sweep and power not measured |
+| Phase 6: FPGA bring-up (Nexys A7-100T, docs/phase6_fpga_guide.md) | board run done at 62.5 MHz [EVIDENCE: hw-nexys_a7-20261222]; clock limit measured [EVIDENCE: hw-fmax-nexys_a7-20261222]; power not measured |
 | Phase 7: OpenLane RTL-to-GDS + routed-parasitic power | future work (sandbox-achievable, not started; docs/phase7_physical_guide.md) |
 | Phase 7: TinyTapeout silicon | PENDING-HARDWARE (not taped out; needs user evidence) |
 

@@ -2,7 +2,8 @@
 
 Board: Digilent Nexys A7-100T (XC7A100T-1CSG324C, 240 DSP48, 135 BRAM36).
 Run on the board on 2026-12-22 at 62.5 MHz: 28 of 28 runs match the golden
-model (EVIDENCE row `hw-nexys_a7-20261222`). The clock sweep is still to do.
+model (EVIDENCE row `hw-nexys_a7-20261222`). It passes up to
+142.9 MHz and fails at 153.8 MHz on this board (row `hw-fmax-nexys_a7-20261222`).
 
 ## Before the board arrives on the bench
 
@@ -28,9 +29,10 @@ model (EVIDENCE row `hw-nexys_a7-20261222`). The clock sweep is still to do.
    Pass it as `PORT=...`.
 4. Heartbeat: LED0 blinks about 1 Hz, LED1 (MMCM locked) is on.
 5. `make -C fpga hw-test PORT=...` compares every byte against model/attn.py.
-6. `make -C fpga sweep` for the clock sweep; the last PASS row is the measured
-   maximum, to be recorded as a new EVIDENCE row (board, part, Vivado version,
-   utilization, sweep.csv).
+6. Clock limit: `make -C fpga sweep` rebuilds at each frequency and stops where
+   Vivado misses timing. To go past that on one routed design, make the
+   bitstreams with `fpga/scripts/retime_clock.tcl` and run
+   `fpga/scripts/fmax.py`; the last PASS row of fmax.csv is the measured limit.
 
 ## Board facts
 

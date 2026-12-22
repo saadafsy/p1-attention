@@ -2,7 +2,7 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanc
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
 | Date         : Tue Dec 22 15:59:41 2026
-| Host         : LAPTOP-C9QDBNN6 running 64-bit major release  (build 9200)
+| Host         : (removed)
 | Command      : report_utilization -file build/fpga/f62.5/util_synth.rpt
 | Design       : nexys_a7_top
 | Device       : xc7a100tcsg324-1

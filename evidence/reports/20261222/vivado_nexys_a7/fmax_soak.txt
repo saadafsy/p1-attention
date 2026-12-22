@@ -1,0 +1,1 @@
+142.86 MHz, random inputs, n = 4, 16, 32, 64, seeds 1000 to 1056: 57/57 runs pass, 33728 output bytes compared, 152 s

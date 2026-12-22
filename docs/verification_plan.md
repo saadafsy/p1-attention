@@ -388,8 +388,8 @@ until bench evidence is supplied, per docs/design_rules.md's non-negotiable rule
 
 Concretely for this project: Phase 6 (FPGA bring-up, docs/phase6_fpga_guide.md)
 has run on a Nexys A7-100T at 62.5 MHz: 28 random runs, every output byte equal to
-the golden model (EVIDENCE row hw-nexys_a7-20261222). Its maximum clock on the board
-and its power are not measured. Phase 7's GDS/layout/power-estimate work (docs/phase7_physical_guide.md) is
+the golden model (EVIDENCE row hw-nexys_a7-20261222). The same routed design
+passes up to 142.9 MHz on this board (row hw-fmax-nexys_a7-20261222); power is not measured. Phase 7's GDS/layout/power-estimate work (docs/phase7_physical_guide.md) is
 sandbox-achievable and will get its own EVIDENCE rows when run; TinyTapeout
 fabrication is explicitly PENDING-HARDWARE plus money, per that guide's own claim
 ledger: "Chip on desk + clock sweep | 'fabricated and characterized on silicon' |

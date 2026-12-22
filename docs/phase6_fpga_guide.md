@@ -3,7 +3,8 @@
 STATUS: done on a Nexys A7-100T at 62.5 MHz on 2026-12-22 (EVIDENCE row
 hw-nexys_a7-20261222): 28 random runs, every output byte equal to the
 golden model. The kit in fpga/ is also verified in cocotb simulation (section
-6.3.6). Still PENDING-HARDWARE: the clock sweep (measured maximum) and power.
+6.3.6). Clock limit on this board: 142.9 MHz passes, 153.8 MHz fails (row
+hw-fmax-nexys_a7-20261222). Still PENDING-HARDWARE: power.
 
 Audience: you have used Quartus but never Vivado. Differences are called out
 explicitly. Time budget: one weekend for tool install + first bitstream, one
@@ -19,11 +20,11 @@ below is scripted:
 
 | Step | Command (repo root) | Gate | Result (fill in) |
 |------|---------------------|------|------------------|
-| 1 heartbeat | `make -C fpga bitstream` then `make -C fpga program` (62.5 MHz) | LED0 blinks ~1 Hz, LED1 (MMCM locked) on | programmed; LEDs not recorded |
+| 1 heartbeat | `make -C fpga bitstream` then `make -C fpga program` (62.5 MHz) | LED0 blinks ~1 Hz, LED1 (MMCM locked) on | PASS (photo: docs/img/nexys_a7_board.jpg) |
 | 2 UART loopback | `python3 -c "..."` PING over `fpga/host/attn_host.py` (`link.ping()` == 0xA5) | 0xA5 returned | PASS |
 | 3 protocol | `make -C fpga hw-test PORT=/dev/ttyUSB1` | every LOAD/RUN/READ_OUT byte matches model/attn.py at n=16 and n=64 | PASS, 28 runs, n = 4 to 64 |
-| 4 clock sweep | `make -C fpga sweep FREQS=50,62.5,80,100` | build/fpga/sweep.csv; last PASS row = measured max | not run |
-| 5 evidence | `make -C fpga hw-gate` (1+3+4 in one) then append the EVIDENCE row | row cites Vivado version, util report, sweep.csv, measured max | row hw-nexys_a7-20261222, no sweep |
+| 4 clock sweep | `make -C fpga sweep FREQS=50,62.5,80,100` | build/fpga/sweep.csv; last PASS row = measured max | done with `fpga/scripts/retime_clock.tcl` + `fmax.py` instead (one routed design, clock divider stepped) |
+| 5 evidence | `make -C fpga hw-gate` (1+3+4 in one) then append the EVIDENCE row | row cites Vivado version, util report, sweep.csv, measured max | rows hw-nexys_a7-20261222 and hw-fmax-nexys_a7-20261222 |
 
 Fields the EVIDENCE row must carry (nothing else is claimable):
 
@@ -36,9 +37,9 @@ Fields the EVIDENCE row must carry (nothing else is claimable):
 - Correctness on hardware: attn_host.py n=16 seed 1 PASS, n=64 seed 7 PASS
   (READ_OUT bytes vs model/attn.py attn_fixed, READ_CYCLES vs the closed form)
 - Sweep table (sweep.csv): freq / WNS / built / programmed / hw_test per row;
-  MEASURED maximum passing frequency: ____ MHz (last PASS on the board;
+  measured maximum passing frequency: 142.86 MHz (fmax.csv, last PASS;
   the WNS column is a tool number and is not the measurement)
-- Photo or short video of the board running the host test: docs/bench/____
+- Photo or short video of the board running the host test: docs/img/nexys_a7_board.jpg
 
 The two blank fields (measured maximum, photo or video) stay PENDING-HARDWARE.
 
