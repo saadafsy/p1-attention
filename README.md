@@ -28,7 +28,7 @@ Every result is bit-exact against a golden model.
 | Timing, sky130 (pre-layout STA, 10 ns target) | whole engine about 94 MHz (-0.62 ns); online_softmax 100 MHz (+0.51 ns); MAC tile +3.4 ns |
 | Place and route, sky130 (OpenROAD) | online_softmax 117.9 MHz and matmul_tile 142.2 MHz signoff (10 ns), 0 DRC, 0 antenna, 0 slew/cap; whole engine with 4 OpenRAM SRAM macros (143k cells, 2.5 x 2.3 mm) closes at 12.6 ns (79.4 MHz) with 0 DRC and a clean power grid, limited by the macros' half-cycle read, see [pd/README.md](pd/README.md) |
 | SRAM macros | macro-backed memory proven equivalent to the flop RAM in simulation (unit compare and the full engine suite, 11/11) |
-| FPGA (Artix-7 XC7A35T, earlier target) | Vivado 2026.1: timing met at 62.5 MHz (+1.27 ns, about 68 MHz), 0 DRC, bitstream written; 10.2k LUTs (49%), 5.1k FFs, 52 DSP48, 7 BRAM tiles. Misses at 80 MHz (-1.13 ns) and 100 MHz (-3.18 ns). Open-source openXC7 route of earlier RTL: 78.2 MHz ([fpga/openxc7/README.md](fpga/openxc7/README.md)) |
+| FPGA (Nexys A7-100T) | Vivado 2026.1: timing met at 62.5 MHz (+0.27 ns), 0 DRC errors, bitstream written; 10.2k LUTs (16%), 5.1k FFs, 52 of 240 DSP48, 7 BRAM tiles. Misses at 80 MHz (-1.01 ns) and 100 MHz (-3.41 ns). Open-source openXC7 route: 90.75 MHz by nextpnr's timing model ([fpga/openxc7/README.md](fpga/openxc7/README.md)) |
 | Speedup in a SoC | 21.8x faster end to end than optimized C on an RV32IM core at N = 64 (10.4x at N = 16), same outputs, in simulation of [the RISC-V SoC](https://github.com/saadafsy/p2-riscv-soc) that hosts this engine; 87% of the accelerator time is moving data over AXI4-Lite |
 | Against a laptop CPU | one head (N = 64) in 83 us at the 79.4 MHz sky130 clock, the same time as float32 code on one Ryzen AI 9 core (76 to 88 us), at about 1/50 of the clock ([docs/benchmark.md](docs/benchmark.md)) |
 | Verification | cocotb vs the golden model for every module, line + functional coverage gates, SymbiYosys proofs, gate-level simulation of the sky130 netlists, a UVM environment for the tile |
@@ -41,18 +41,14 @@ each number is regenerated): [docs/benchmark.md](docs/benchmark.md).
 | ![error histogram against float64](docs/img/accuracy_hist.png) | ![MAC per cycle against N](docs/img/throughput.png) |
 | every output within 0.72 LSB at N = 64 (the bit-exact model the RTL matches) | 19.9 MAC/cycle at N = 64 from the cycle formula |
 
-| Placed on an XC7A35T by Vivado | Drain overlaps compute |
+| Placed on the Nexys A7-100T by Vivado | Drain overlaps compute |
 |:---:|:---:|
-| ![FPGA floorplan coloured by block](docs/img/fpga_floorplan_xc7a35t.png) | ![timing diagram of the drain window](docs/img/drain_overlap.png) |
+| ![FPGA floorplan coloured by block](docs/img/fpga_floorplan_nexys_a7.png) | ![timing diagram of the drain window](docs/img/drain_overlap.png) |
 | slices, DSPs and block RAMs coloured by the block that uses them (scripts/fpga_floorplan.tcl/.py) | block kb-1 drains while block kb computes; no dead cycle at the block edge |
 
-Not done yet: nothing has run on a physical FPGA. The target board is the
-Digilent Nexys A7-100T (XC7A100T). The Vivado numbers above are from an
-earlier build on a smaller XC7A35T and are redone for the Nexys A7 once its
-bitstream is built (`make -C fpga bitstream`). The open-source route for the
-Nexys A7 already places and routes (90.75 MHz post-route against a 100 MHz
-target, row `openxc7-nexys_a7-20261207`). The UART host script is ready, and the
-UART top passes its cocotb tests in simulation.
+Not done yet: nothing has run on a physical FPGA. The 62.5 MHz bitstream for
+the Digilent Nexys A7-100T is built (row `vivado-nexys_a7-20261222`) and the
+UART host script is ready; the UART top passes its cocotb tests in simulation.
 
 ## Design points worth reading
 

@@ -25,8 +25,8 @@ bench measurement.
   It is not claimed usable at 100 MHz. Ledger row `openxc7-nexys_a7-20261207`.
 - Utilisation: 14,313 LUT bels (11%), 5,015 FFs, 941 CARRY4, 84 DSP48E1
   (of 240), 6 RAMB18E1 (the four exp ROMs plus q/k memory), 1 MMCM, 1 BUFG.
-- An earlier build of an earlier RTL on a smaller part (XC7A35T) reached
-  78.22 MHz post-route; the 100T has more routing room.
+- Vivado is more conservative on the same part: it meets 62.5 MHz and misses
+  80 MHz (row `vivado-nexys_a7-20261222`). Use the Vivado number.
 
 ## Toolchain
 

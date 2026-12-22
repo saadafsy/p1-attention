@@ -1,0 +1,4 @@
+Vivado 2026.1, Nexys A7-100T (xc7a100tcsg324-1), fpga/scripts/build.tcl, RTL at f224acc
+100 MHz: ERROR: timing not met at clk_hz=100000000 (WNS -3.409 WHS 0.062); no bitstream written
+80 MHz: ERROR: timing not met at clk_hz=80000000 (WNS -1.012 WHS 0.056); no bitstream written
+62.5 MHz: setup WNS +0.274 ns, hold WHS +0.090 ns, bitstream written

@@ -3,13 +3,13 @@
 STATUS: NOTHING IN THIS DOCUMENT HAS BEEN EXECUTED ON HARDWARE. The bring-up
 kit in fpga/ exists, lints, elaborates latch-free in yosys, and is verified in
 cocotb simulation against the golden model (section 6.3.6, EVIDENCE rows
-fpga-kit-sim and the two audit-fpga-kit rows); nothing has been synthesized
-in Vivado, programmed, or measured on a board. Every on-board result
+fpga-kit-sim and the two audit-fpga-kit rows). Vivado builds a bitstream that
+meets timing at 62.5 MHz (row vivado-nexys_a7-20261222); nothing has been
+programmed or measured on a board. Every on-board result
 described here is PENDING-HARDWARE until you run it on the physical board
 and record bench evidence (photo/video, ILA captures, the timing report) in
 EVIDENCE.md. Until then the only supported claim remains: verified in
-simulation and formal; synthesized to a latch-free netlist; not implemented
-on FPGA. (Wording tightened 2026-09-18, review finding F008/L3: the earlier
+simulation and formal; implemented in Vivado; not run on a board. (Wording tightened 2026-09-18, review finding F008/L3: the earlier
 banner said nothing at all had been executed, which contradicted 6.3.6.)
 
 Audience: you have used Quartus but never Vivado. Differences are called out
@@ -19,29 +19,27 @@ weekend for real bring-up.
 ## 0. Bring-up log (Nexys A7-100T), to be filled by the run
 
 Board: the Nexys A7-100T (XC7A100T-1CSG324C: 240 DSP48, 135 BRAM36, 63.4k
-LUT). The design needs 84 DSP48 (yosys count) and a handful of BRAMs, so it
+LUT). Vivado uses 52 DSP48 and 7 BRAM tiles, so it
 fits with room to spare. The scripted flow reads fpga/nexys_a7_100t.xdc and
-builds for part xc7a100tcsg324-1; the Vivado results in EVIDENCE.md so far
-are from an earlier build on a smaller XC7A35T (row
-`vivado-xc7a35t-20261109`), and Nexys A7 results are new rows. Everything
+builds for part xc7a100tcsg324-1 (row `vivado-nexys_a7-20261222`). Everything
 below is scripted:
 
 | Step | Command (repo root) | Gate | Result (fill in) |
 |------|---------------------|------|------------------|
-| 1 heartbeat | `make -C fpga bitstream F_MHZ=100` then `make -C fpga program` | LED0 blinks ~1 Hz, LED1 (MMCM locked) on | |
+| 1 heartbeat | `make -C fpga bitstream` then `make -C fpga program` (62.5 MHz) | LED0 blinks ~1 Hz, LED1 (MMCM locked) on | |
 | 2 UART loopback | `python3 -c "..."` PING over `fpga/host/attn_host.py` (`link.ping()` == 0xA5) | 0xA5 returned | |
 | 3 protocol | `make -C fpga hw-test PORT=/dev/ttyUSB1` | every LOAD/RUN/READ_OUT byte matches model/attn.py at n=16 and n=64 | |
-| 4 clock sweep | `make -C fpga sweep FREQS=50,75,100,110,125,140` | build/fpga/sweep.csv; last PASS row = measured max | |
+| 4 clock sweep | `make -C fpga sweep FREQS=50,62.5,80,100` | build/fpga/sweep.csv; last PASS row = measured max | |
 | 5 evidence | `make -C fpga hw-gate` (1+3+4 in one) then append the EVIDENCE row | row cites Vivado version, util report, sweep.csv, measured max | |
 
 Fields the EVIDENCE row must carry (nothing else is claimable):
 
-- Board and part: Nexys A7-100T xc7a100tcsg324-1: ____; Vivado version: ____
+- Board and part: Nexys A7-100T xc7a100tcsg324-1; Vivado version: 2026.1
 - Constraints: fpga/nexys_a7_100t.xdc; top: fpga/nexys_a7_top.sv (MMCM
   parameters per build, VCO 1000 MHz, design clock = 1000 / CLKOUT0_DIVIDE)
-- Utilization at 100 MHz (util_impl.rpt): LUT ____ FF ____ BRAM ____ DSP ____;
-  exp ROMs implemented as ____ block-RAM primitives (build.tcl gate: >= 4)
-- Timing at 100 MHz (timing.rpt): setup WNS ____ ns, hold WHS ____ ns
+- Utilization at 62.5 MHz (util_impl.rpt): LUT 10,160 FF 5,126 BRAM 7 DSP 52;
+  exp ROMs implemented as 4 block-RAM primitives (build.tcl gate: >= 4)
+- Timing at 62.5 MHz (timing.rpt): setup WNS +0.274 ns, hold WHS +0.090 ns
 - Correctness on hardware: attn_host.py n=16 seed 1 ____, n=64 seed 7 ____
   (READ_OUT bytes vs model/attn.py attn_fixed, READ_CYCLES vs the closed form)
 - Sweep table (sweep.csv): freq / WNS / built / programmed / hw_test per row;
@@ -49,10 +47,9 @@ Fields the EVIDENCE row must carry (nothing else is claimable):
   the WNS column is a tool number and is not the measurement)
 - Photo or short video of the board running the host test: docs/bench/____
 
-Until every field is filled, everything in fpga/ is verified in simulation
-only (EVIDENCE rows fpga-kit-sim and audit-fpga-kit-*), the board files
-(both XDCs, MMCM top, build/program/sweep scripts, XPM exp ROM) have never been
-run through Vivado, and every hardware claim stays PENDING-HARDWARE.
+Until every field is filled, fpga/ is verified in simulation (EVIDENCE rows
+fpga-kit-sim and audit-fpga-kit-*) and implemented in Vivado, and every
+hardware claim stays PENDING-HARDWARE.
 
 Prerequisite already in the tree (change list item "fix the exp LUT"): with
 `XILINX_FPGA` defined (build.tcl does), each online_softmax lane reads its
@@ -578,7 +575,7 @@ Open Implemented Design > Report Timing Summary. The one number that
 matters: WNS (worst negative slack) under Setup.
 - WNS >= 0: you met 100 MHz. The achievable Fmax estimate is
   1 / (10 ns - WNS). Quote it as "met 100 MHz with X ns setup slack on
-  XC7A35T-1 (Vivado report_timing_summary)".
+  XC7A100T-1 (Vivado report_timing_summary)".
 - WNS < 0: you failed 100 MHz. Two designed-in fixes, in order:
   1. For the softmax path: the registered-ROM pipelining is already
      IMPLEMENTED as the PIPE_ROM parameter (docs/uarch.md 8.2.1, verified in

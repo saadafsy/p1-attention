@@ -9,9 +9,9 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 ROOT := $(abspath ..)
-F_MHZ ?= 100
+F_MHZ ?= 62.5
 PORT ?= /dev/ttyUSB1
-FREQS ?= 50,75,100,110,125
+FREQS ?= 50,62.5,80,100
 N ?= 16
 OUT := $(ROOT)/build/fpga/f$(F_MHZ)
 # VCO fixed at 1000 MHz: out_div = 1000 / F_MHZ, clk_hz = F_MHZ * 1e6

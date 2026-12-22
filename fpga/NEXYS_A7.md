@@ -44,5 +44,5 @@ fill in and then record in EVIDENCE.md (see docs/phase6_fpga_guide.md section 0)
 | Switches 8, 9 | LVCMOS18 (not used by P1) |
 | openFPGALoader board | nexys_a7_100 |
 
-Speed grade is -1. The XC7A35T result in EVIDENCE.md (62.5 MHz in Vivado) is
-a first guess for this part, not a result; the 100T has more routing room.
+Speed grade is -1. Vivado meets timing at 62.5 MHz (+0.274 ns) and misses at
+80 MHz, so 62.5 MHz is the default build clock.

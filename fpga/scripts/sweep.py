@@ -3,7 +3,7 @@
 
 The highest frequency whose hardware test passes is the measured maximum.
 Usage (repo root, Vivado on PATH):
-  python3 fpga/scripts/sweep.py --port /dev/ttyUSB1 --freqs 50,75,100,110,125
+  python3 fpga/scripts/sweep.py --port /dev/ttyUSB1 --freqs 50,62.5,80,100
 Writes build/fpga/sweep.csv. VCO is 1000 MHz, so f must be 1000/(k/8) for k in [16, 1024].
 """
 import argparse
@@ -34,7 +34,7 @@ def run(cmd, log):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port", required=True)
-    ap.add_argument("--freqs", default="50,75,100,110,125")
+    ap.add_argument("--freqs", default="50,62.5,80,100")
     ap.add_argument("--n", type=int, default=16)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", default=str(ROOT / "build" / "fpga"))
